@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Green AI</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#202123;
+color:white;
+}
+
+#modebar{
+padding:10px;
+background:#111;
+}
+
+#modebar button{
+margin-right:5px;
+background:#555;
+color:white;
+border:none;
+padding:6px;
+}
+
+#topbar{
+display:none;
+gap:5px;
+padding:10px;
+background:#2f2f2f;
+flex-wrap:wrap;
+}
+
+#topbar button{
+background:#10a37f;
+border:none;
+color:white;
+padding:8px;
+cursor:pointer;
+}
+
+#chat{
+height:calc(100vh - 80px);
+display:flex;
+flex-direction:column;
+}
+
+#messages{
+flex:1;
+overflow-y:auto;
+padding:15px;
+}
+
+.msg{
+margin:6px 0;
+}
+
+.user{color:#4cc9ff;}
+.ai{color:#00ff9d;}
+
+#inputArea{
+display:flex;
+border-top:1px solid #444;
+}
+
+#input{
+flex:1;
+padding:12px;
+background:#202123;
+border:none;
+color:white;
+}
+
+#send{
+padding:10px;
+background:#10a37f;
+border:none;
+color:white;
+}
+
+#contextMenu{
+position:absolute;
+background:#2f2f2f;
+display:none;
+flex-direction:column;
+border:1px solid #555;
+z-index:999;
+}
+
+#contextMenu div{
+padding:10px;
+cursor:pointer;
+}
+
+#contextMenu div:hover{
+background:#444;
+}
+
+#terminal{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+height:250px;
+background:black;
+color:#00ff00;
+font-family:monospace;
+display:none;
+flex-direction:column;
+}
+
+#terminalOutput{
+flex:1;
+overflow-y:auto;
+padding:10px;
+}
+
+#terminalInput{
+background:black;
+color:#00ff00;
+border:none;
+padding:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="modebar">
+
+<button onclick="modeHP()">📱 Mode HP</button>
+<button onclick="modeLaptop()">💻 Mode Laptop</button>
+
+</div>
+
+<div id="topbar">
+
+<button onclick="newChat()">🆕 New Chat</button>
+<button onclick="changeAI()">🤖 Nama AI</button>
+<button onclick="saveMemory()">💾 Save</button>
+<button onclick="clearChat()">🧹 Clear</button>
+<button onclick="openTerminal()">💻 Terminal</button>
+<button onclick="closeTerminal()">❌ Hapus Terminal</button>
+
+</div>
+
+<div id="chat">
+
+<div id="messages"></div>
+
+<div id="inputArea">
+<input id="input" placeholder="Tanya sesuatu...">
+<button id="send" onclick="send()">Enter</button>
+</div>
+
+</div>
+
+<div id="contextMenu">
+
+<div onclick="newChat()">New Chat</div>
+<div onclick="changeAI()">Ubah Nama AI</div>
+<div onclick="saveMemory()">Save Memory</div>
+<div onclick="clearChat()">Clear Chat</div>
+<div onclick="openTerminal()">Buka Terminal</div>
+<div onclick="closeTerminal()">Hapus Terminal</div>
+
+</div>
+
+<div id="terminal">
+
+<div id="terminalOutput"></div>
+<input id="terminalInput" placeholder="ketik command...">
+
+</div>
+
+<script>
+
+let aiName="Green AI"
+let mode="laptop"
+
+let knowledge={
+"halo":"Halo juga!",
+"siapa kamu":"Aku Green AI."
+}
+
+function msg(text,cls){
+
+let div=document.createElement("div")
+div.className="msg "+cls
+div.innerText=text
+
+document.getElementById("messages").appendChild(div)
+
+}
+
+function send(){
+
+let input=document.getElementById("input")
+let text=input.value.toLowerCase()
+
+if(text=="")return
+
+msg("Kamu: "+text,"user")
+
+let reply="Aku belum tahu jawabannya."
+
+if(knowledge[text]){
+reply=knowledge[text]
+}
+
+if(text.includes("=")){
+
+let p=text.split("=")
+
+let q=p[0].replace("belajar","").trim()
+let a=p[1].trim()
+
+knowledge[q]=a
+
+reply="Aku sudah belajar!"
+
+}
+
+setTimeout(()=>{
+msg(aiName+": "+reply,"ai")
+},400)
+
+input.value=""
+
+}
+
+document.getElementById("input").addEventListener("keypress",function(e){
+if(e.key==="Enter"){send()}
+})
+
+function newChat(){
+document.getElementById("messages").innerHTML=""
+}
+
+function changeAI(){
+
+let name=prompt("Nama AI baru")
+
+if(name){aiName=name}
+
+}
+
+function clearChat(){
+document.getElementById("messages").innerHTML=""
+}
+
+function saveMemory(){
+
+localStorage.setItem("aiMemory",JSON.stringify(knowledge))
+alert("Memory disimpan")
+
+}
+
+function openTerminal(){
+document.getElementById("terminal").style.display="flex"
+}
+
+function closeTerminal(){
+document.getElementById("terminal").style.display="none"
+}
+
+document.getElementById("terminalInput").addEventListener("keypress",function(e){
+
+if(e.key==="Enter"){
+
+let cmd=this.value
+
+let out=document.getElementById("terminalOutput")
+
+out.innerHTML+="<div>> "+cmd+"</div>"
+
+if(cmd=="help"){
+out.innerHTML+="<div>help clear exit</div>"
+}
+
+else if(cmd=="clear"){
+out.innerHTML=""
+}
+
+else if(cmd=="exit"){
+closeTerminal()
+}
+
+this.value=""
+
+}
+
+})
+
+function modeHP(){
+
+mode="hp"
+document.getElementById("topbar").style.display="flex"
+
+}
+
+function modeLaptop(){
+
+mode="laptop"
+document.getElementById("topbar").style.display="none"
+
+}
+
+document.addEventListener("contextmenu",function(e){
+
+if(mode!=="laptop") return
+
+e.preventDefault()
+
+let menu=document.getElementById("contextMenu")
+
+menu.style.display="flex"
+menu.style.left=e.pageX+"px"
+menu.style.top=e.pageY+"px"
+
+})
+
+document.addEventListener("click",function(){
+document.getElementById("contextMenu").style.display="none"
+})
+
+</script>
+
+</body>
+</html>
